@@ -1,0 +1,28 @@
+# byte-compiled
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# envs
+.venv/
+venv/
+.env
+
+# caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# editor
+.idea/
+.vscode/
+.DS_Store
+
+# training artifacts
+*.bin
+*.pt
+*.safetensors
+wandb/
