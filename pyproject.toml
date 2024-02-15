@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "loraflux"
+version = "0.1.0"
+description = "Lightweight LoRA / adapter finetuning utilities for transformer LMs."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Wu Yunling" }]
+keywords = ["lora", "peft", "fine-tuning", "transformers", "pytorch", "nlp"]
+dependencies = [
+    "torch>=2.0",
+    "transformers>=4.30",
+    "numpy>=1.23",
+    "tqdm>=4.64",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+data = ["datasets>=2.10"]
+safetensors = ["safetensors>=0.3"]
+dev = ["pytest>=7.0", "mypy>=1.0", "ruff>=0.1"]
+
+[project.scripts]
+loraflux = "loraflux.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["loraflux*"]
+
+[tool.ruff]
+line-length = 100
