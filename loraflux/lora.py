@@ -14,6 +14,9 @@ class LoRALinear(nn.Module):
     The frozen base weight ``W`` (shape ``(out, in)``) is augmented with
     ``scaling * B @ A`` where ``A`` is ``(r, in)`` and ``B`` is ``(out, r)``.
     ``B`` is initialised to zero so the adapter is an identity at step 0.
+
+    A larger ``alpha/r`` ratio gives the adapter more influence; a common
+    starting point is ``alpha = 2 * r``.
     """
 
     def __init__(
