@@ -63,3 +63,41 @@ def inject_lora(
     if not replaced:
         raise ValueError(f"no modules matched target_modules={targets}")
     return model
+
+
+def mark_only_lora_as_trainable(model: nn.Module, train_bias: str = "none") -> None:
+    """Freeze every parameter except the LoRA matrices.
+
+    ``train_bias`` may be ``"none"``, ``"all"`` or ``"lora_only"``.
+    """
+    for name, param in model.named_parameters():
+        if "lora_" in name:
+            param.requires_grad = True
+        else:
+            param.requires_grad = False
+
+    if train_bias == "none":
+        return
+    for module in model.modules():
+        if isinstance(module, LoRALinear) and module.bias is not None:
+            module.bias.requires_grad = True
+    if train_bias == "all":
+        for name, param in model.named_parameters():
+            if name.endswith(".bias"):
+                param.requires_grad = True
+
+
+def lora_state_dict(model: nn.Module) -> dict:
+    """Return only the LoRA (and trainable bias) tensors."""
+    return {
+        k: v
+        for k, v in model.state_dict().items()
+        if "lora_" in k or (k.endswith(".bias") and _is_trainable(model, k))
+    }
+
+
+def _is_trainable(model: nn.Module, key: str) -> bool:
+    for name, param in model.named_parameters():
+        if name == key:
+            return param.requires_grad
+    return False
