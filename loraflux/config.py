@@ -43,3 +43,22 @@ class TrainConfig:
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+
+def load_config(path: str) -> TrainConfig:
+    """Load a :class:`TrainConfig` from a YAML file.
+
+    The ``lora`` sub-mapping is parsed into a :class:`LoRAConfig`.
+    """
+    import yaml
+
+    with open(path, "r", encoding="utf-8") as fh:
+        raw = yaml.safe_load(fh) or {}
+
+    lora_raw = raw.pop("lora", {}) or {}
+    lora = LoRAConfig(**lora_raw)
+    known = {f for f in TrainConfig.__dataclass_fields__ if f != "lora"}
+    unknown = set(raw) - known
+    if unknown:
+        raise ValueError(f"unknown config keys: {sorted(unknown)}")
+    return TrainConfig(lora=lora, **raw)
