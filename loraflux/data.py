@@ -40,3 +40,37 @@ class TextDataset(Dataset):
             "input_ids": torch.tensor(ids, dtype=torch.long),
             "attention_mask": torch.ones(len(ids), dtype=torch.long),
         }
+
+
+class CausalCollator:
+    """Pads a batch and builds ``labels`` for causal-LM training.
+
+    Padding positions are masked in the labels with ``ignore_index`` so they do
+    not contribute to the loss.
+    """
+
+    def __init__(self, pad_token_id: int, ignore_index: int = -100):
+        self.pad_token_id = pad_token_id
+        self.ignore_index = ignore_index
+
+    def __call__(self, batch: List[Dict[str, torch.Tensor]]) -> Dict[str, torch.Tensor]:
+        max_len = max(item["input_ids"].size(0) for item in batch)
+        input_ids, attn, labels = [], [], []
+        for item in batch:
+            ids = item["input_ids"]
+            pad = max_len - ids.size(0)
+            input_ids.append(
+                torch.cat([ids, ids.new_full((pad,), self.pad_token_id)])
+            )
+            attn.append(
+                torch.cat([item["attention_mask"], item["attention_mask"].new_zeros(pad)])
+            )
+            lab = ids.clone()
+            labels.append(
+                torch.cat([lab, lab.new_full((pad,), self.ignore_index)])
+            )
+        return {
+            "input_ids": torch.stack(input_ids),
+            "attention_mask": torch.stack(attn),
+            "labels": torch.stack(labels),
+        }
