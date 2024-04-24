@@ -74,3 +74,18 @@ class CausalCollator:
             "attention_mask": torch.stack(attn),
             "labels": torch.stack(labels),
         }
+
+
+def load_jsonl_texts(path: str, text_field: str = "text") -> List[str]:
+    """Read newline-delimited JSON and pull out one text field per record."""
+    texts: List[str] = []
+    with open(path, "r", encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            obj = json.loads(line)
+            if text_field not in obj:
+                raise KeyError(f"record missing field {text_field!r}: {obj.keys()}")
+            texts.append(obj[text_field])
+    return texts
