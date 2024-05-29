@@ -48,6 +48,16 @@ class Trainer:
             config.scheduler, self.optimizer, warmup, self.total_steps
         )
         self.global_step = 0
+        self.start_epoch = 0
+
+    def load_state(self, state: dict) -> None:
+        """Restore optimizer / scheduler / step counters for resuming."""
+        if "optimizer" in state:
+            self.optimizer.load_state_dict(state["optimizer"])
+        if "scheduler" in state:
+            self.scheduler.load_state_dict(state["scheduler"])
+        self.global_step = state.get("global_step", 0)
+        self.start_epoch = state.get("epoch", 0)
 
     def _to_device(self, batch: Dict[str, torch.Tensor]) -> Dict[str, torch.Tensor]:
         return {k: v.to(self.device) for k, v in batch.items()}
@@ -69,7 +79,7 @@ class Trainer:
 
         self.model.train()
         accum = self.config.grad_accum
-        for epoch in range(self.config.epochs):
+        for epoch in range(self.start_epoch, self.config.epochs):
             running = 0.0
             pbar = tqdm(self.train_loader, desc=f"epoch {epoch}")
             for step, batch in enumerate(pbar):
