@@ -28,3 +28,21 @@ def save_adapter(
         with open(os.path.join(output_dir, CONFIG_FILE), "w", encoding="utf-8") as fh:
             json.dump(config, fh, indent=2)
     return output_dir
+
+
+def load_adapter(model: nn.Module, path: str, strict: bool = False) -> nn.Module:
+    """Load adapter tensors into an already-injected model.
+
+    ``path`` may be a directory (containing :data:`ADAPTER_FILE`) or a file.
+    """
+    if os.path.isdir(path):
+        path = os.path.join(path, ADAPTER_FILE)
+    state = torch.load(path, map_location="cpu")
+    missing, unexpected = model.load_state_dict(state, strict=False)
+    # only the non-adapter keys are expected to be "missing" here
+    leftover = [k for k in missing if "lora_" in k]
+    if strict and (leftover or unexpected):
+        raise RuntimeError(
+            f"adapter load mismatch: missing={leftover} unexpected={unexpected}"
+        )
+    return model
