@@ -46,3 +46,20 @@ def load_adapter(model: nn.Module, path: str, strict: bool = False) -> nn.Module
             f"adapter load mismatch: missing={leftover} unexpected={unexpected}"
         )
     return model
+
+
+def merge_adapter(model: nn.Module) -> nn.Module:
+    """Fold every :class:`LoRALinear` update into its base weight in-place."""
+    for module in model.modules():
+        if isinstance(module, LoRALinear):
+            module.merge()
+    return model
+
+
+def merge_and_save(model: nn.Module, output_dir: str) -> str:
+    """Merge adapters and write the full state dict (a standalone checkpoint)."""
+    merge_adapter(model)
+    os.makedirs(output_dir, exist_ok=True)
+    out = os.path.join(output_dir, "pytorch_model.bin")
+    torch.save(model.state_dict(), out)
+    return out
