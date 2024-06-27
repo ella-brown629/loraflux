@@ -23,6 +23,12 @@ def _build_parser() -> argparse.ArgumentParser:
     ft.add_argument("--output-dir", default=None, help="override output dir")
     ft.set_defaults(func=cmd_finetune)
 
+    mg = sub.add_parser("merge", help="merge an adapter into the base model")
+    mg.add_argument("--base", required=True, help="base HF model name or path")
+    mg.add_argument("--adapter", required=True, help="adapter directory")
+    mg.add_argument("--out", required=True, help="output directory")
+    mg.set_defaults(func=cmd_merge)
+
     return parser
 
 
@@ -39,6 +45,14 @@ def cmd_finetune(args: argparse.Namespace) -> int:
     from .runner import run_finetune
 
     run_finetune(cfg)
+    return 0
+
+
+def cmd_merge(args: argparse.Namespace) -> int:
+    from .runner import run_merge
+
+    run_merge(args.base, args.adapter, args.out)
+    logger.info("merged model written to %s", args.out)
     return 0
 
 
