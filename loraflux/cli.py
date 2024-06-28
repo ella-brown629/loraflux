@@ -29,6 +29,10 @@ def _build_parser() -> argparse.ArgumentParser:
     mg.add_argument("--out", required=True, help="output directory")
     mg.set_defaults(func=cmd_merge)
 
+    insp = sub.add_parser("inspect", help="report trainable parameter ratio")
+    insp.add_argument("config", help="path to a YAML training config")
+    insp.set_defaults(func=cmd_inspect)
+
     return parser
 
 
@@ -53,6 +57,19 @@ def cmd_merge(args: argparse.Namespace) -> int:
 
     run_merge(args.base, args.adapter, args.out)
     logger.info("merged model written to %s", args.out)
+    return 0
+
+
+def cmd_inspect(args: argparse.Namespace) -> int:
+    from .runner import build_model
+    from .utils import count_parameters, human_count
+
+    cfg = load_config(args.config)
+    model = build_model(cfg)
+    trainable, total = count_parameters(model)
+    pct = 100.0 * trainable / max(1, total)
+    print(f"model:     {cfg.model_name}")
+    print(f"trainable: {human_count(trainable)} / {human_count(total)} ({pct:.3f}%)")
     return 0
 
 
