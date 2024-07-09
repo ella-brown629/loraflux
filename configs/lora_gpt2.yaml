@@ -1,0 +1,21 @@
+# Finetune GPT-2 small with LoRA on the attention projections.
+model_name: gpt2
+dataset_path: data/train.jsonl
+output_dir: out/gpt2-lora
+epochs: 3
+batch_size: 8
+grad_accum: 2
+lr: 2.0e-4
+warmup_ratio: 0.03
+max_length: 512
+scheduler: cosine
+grad_clip: 1.0
+seed: 42
+log_every: 10
+
+lora:
+  r: 8
+  alpha: 16
+  dropout: 0.05
+  target_modules: gpt2   # preset -> [c_attn, c_proj]
+  train_bias: none
