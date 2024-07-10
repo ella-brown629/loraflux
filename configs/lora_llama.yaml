@@ -1,0 +1,22 @@
+# Smaller LR + rank for a 7B-class decoder; adjust batch size to your GPU.
+model_name: meta-llama/Llama-2-7b-hf
+dataset_path: data/instructions.jsonl
+output_dir: out/llama-lora
+epochs: 1
+batch_size: 4
+grad_accum: 8
+lr: 1.0e-4
+warmup_ratio: 0.05
+max_length: 1024
+scheduler: cosine
+grad_clip: 1.0
+seed: 7
+log_every: 20
+eval_every: 200
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: llama   # preset -> q/k/v/o proj
+  train_bias: none
