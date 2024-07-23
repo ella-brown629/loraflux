@@ -1,5 +1,56 @@
 # loraflux
 
-Small utilities for LoRA / adapter finetuning of transformer language models.
+> Inject LoRA, train, merge. A small, readable PEFT helper for transformer LMs.
 
-Work in progress.
+![version](https://img.shields.io/badge/version-0.2.0-blue)
+![license](https://img.shields.io/badge/license-Apache--2.0-green)
+![python](https://img.shields.io/badge/python-3.8%2B-blue)
+![tests](https://img.shields.io/badge/tests-passing-brightgreen)
+
+`loraflux` is a tiny library for parameter-efficient finetuning. It injects
+low-rank adapters into the layers you care about, trains only those, and can
+fold them back into the base weights when you are done — no extra inference
+cost, no framework lock-in.
+
+## Why
+
+Most of the time you don't need a giant framework to attach a few LoRA matrices.
+You need something you can read in an afternoon and trust. That's the goal here.
+
+## Install
+
+```bash
+pip install -e .
+```
+
+## Quickstart
+
+```python
+from transformers import AutoModelForCausalLM
+from loraflux import inject_lora, mark_only_lora_as_trainable
+
+model = AutoModelForCausalLM.from_pretrained("gpt2")
+inject_lora(model, "gpt2", r=8, alpha=16, dropout=0.05)
+mark_only_lora_as_trainable(model)
+
+# ... train with your own loop, or use loraflux.Trainer ...
+```
+
+Merge the adapter back when you're done:
+
+```python
+from loraflux import merge_adapter
+merge_adapter(model)   # base weights now contain the update
+```
+
+## Features
+
+- `LoRALinear` with rank / alpha scaling, dropout and zero-init `B`
+- Target modules by suffix, regex, or per-architecture presets
+- Tiny `Trainer`: gradient accumulation, clipping, warmup + cosine schedule
+- Save adapters only, or merge + export a standalone checkpoint
+- A small CLI: `loraflux finetune | merge | inspect`
+
+## License
+
+Apache-2.0 © 2024 Wu Yunling
