@@ -68,9 +68,10 @@ class LoRALinear(nn.Module):
         return layer
 
     def _delta_weight(self) -> torch.Tensor:
-        # (out, r) @ (r, in) -> (out, in), kept in the base weight dtype.
-        delta = self.lora_B @ self.lora_A
-        return (self.scaling * delta).to(self.weight.dtype)
+        # Accumulate in fp32 even for fp16 weights, otherwise the merge
+        # introduces noticeable rounding error on small ranks.
+        delta = (self.lora_B.float() @ self.lora_A.float()) * self.scaling
+        return delta.to(self.weight.dtype)
 
     def merge(self) -> None:
         """Fold the low-rank update into the base weight (in-place)."""
