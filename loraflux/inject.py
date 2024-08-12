@@ -14,6 +14,7 @@ TARGET_PRESETS = {
     "gpt2": ["c_attn", "c_proj"],
     "llama": ["q_proj", "k_proj", "v_proj", "o_proj"],
     "bert": ["query", "key", "value"],
+    "opt": ["q_proj", "k_proj", "v_proj", "out_proj"],
 }
 
 
