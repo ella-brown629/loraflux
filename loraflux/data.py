@@ -21,6 +21,8 @@ class TextDataset(Dataset):
         tokenizer,
         max_length: int = 512,
     ):
+        if max_length <= 0:
+            raise ValueError("max_length must be positive")
         self.texts = list(texts)
         self.tokenizer = tokenizer
         self.max_length = max_length
