@@ -43,3 +43,17 @@ def get_logger() -> logging.Logger:
         logger.addHandler(handler)
         logger.setLevel(os.environ.get("LORAFLUX_LOGLEVEL", "INFO"))
     return logger
+
+
+def trainable_report(model: nn.Module) -> str:
+    """A short human-readable summary of which parameters are trainable."""
+    lines = []
+    for name, param in model.named_parameters():
+        if param.requires_grad:
+            lines.append(f"  + {name:<40} {human_count(param.numel())}")
+    trainable, total = count_parameters(model)
+    header = (
+        f"trainable {human_count(trainable)} / {human_count(total)} "
+        f"({100.0 * trainable / max(1, total):.3f}%)"
+    )
+    return "\n".join([header, *lines])
