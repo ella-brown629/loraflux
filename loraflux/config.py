@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, asdict
-from typing import List, Optional
+from typing import List, Optional, Union
 
 
 @dataclass
@@ -10,7 +10,7 @@ class LoRAConfig:
     r: int = 8
     alpha: int = 16
     dropout: float = 0.0
-    target_modules: object = "gpt2"  # preset name or list of suffixes
+    target_modules: Union[str, List[str]] = "gpt2"  # preset name or suffixes
     train_bias: str = "none"
 
     def __post_init__(self) -> None:
