@@ -12,7 +12,16 @@ from .inject import lora_state_dict
 from .lora import LoRALinear
 
 ADAPTER_FILE = "adapter_weights.pt"
+ADAPTER_FILE_ST = "adapter_weights.safetensors"
 CONFIG_FILE = "adapter_config.json"
+
+
+def _has_safetensors() -> bool:
+    try:
+        import safetensors  # noqa: F401
+        return True
+    except ImportError:
+        return False
 
 
 def save_adapter(
@@ -23,7 +32,15 @@ def save_adapter(
     """Persist only the adapter tensors (and optional metadata)."""
     os.makedirs(output_dir, exist_ok=True)
     state = lora_state_dict(model)
-    torch.save(state, os.path.join(output_dir, ADAPTER_FILE))
+    if _has_safetensors():
+        from safetensors.torch import save_file
+
+        save_file(
+            {k: v.contiguous().cpu() for k, v in state.items()},
+            os.path.join(output_dir, ADAPTER_FILE_ST),
+        )
+    else:
+        torch.save(state, os.path.join(output_dir, ADAPTER_FILE))
     if config is not None:
         with open(os.path.join(output_dir, CONFIG_FILE), "w", encoding="utf-8") as fh:
             json.dump(config, fh, indent=2)
