@@ -27,3 +27,12 @@ def test_cosine_decays_to_zero():
         opt.step()
         sched.step()
     assert opt.param_groups[0]["lr"] < 1e-3
+
+
+def test_constant_holds_after_warmup():
+    opt = _opt()
+    sched = get_scheduler("constant", opt, num_warmup_steps=5, num_training_steps=50)
+    for _ in range(20):
+        opt.step()
+        sched.step()
+    assert abs(opt.param_groups[0]["lr"] - 1.0) < 1e-9
