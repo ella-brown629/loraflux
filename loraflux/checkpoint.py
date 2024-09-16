@@ -53,8 +53,14 @@ def load_adapter(model: nn.Module, path: str, strict: bool = False) -> nn.Module
     ``path`` may be a directory (containing :data:`ADAPTER_FILE`) or a file.
     """
     if os.path.isdir(path):
-        path = os.path.join(path, ADAPTER_FILE)
-    state = torch.load(path, map_location="cpu")
+        st = os.path.join(path, ADAPTER_FILE_ST)
+        path = st if os.path.exists(st) else os.path.join(path, ADAPTER_FILE)
+    if path.endswith(".safetensors"):
+        from safetensors.torch import load_file
+
+        state = load_file(path)
+    else:
+        state = torch.load(path, map_location="cpu")
     missing, unexpected = model.load_state_dict(state, strict=False)
     # only the non-adapter keys are expected to be "missing" here
     leftover = [k for k in missing if "lora_" in k]
