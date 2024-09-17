@@ -20,6 +20,8 @@ class LoRAConfig:
             raise ValueError("alpha must be positive")
         if not 0.0 <= self.dropout < 1.0:
             raise ValueError("dropout must be in [0, 1)")
+        if self.train_bias not in {"none", "all", "lora_only"}:
+            raise ValueError(f"invalid train_bias {self.train_bias!r}")
 
 
 @dataclass
