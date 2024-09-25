@@ -49,6 +49,7 @@ class Trainer:
         )
         self.global_step = 0
         self.start_epoch = 0
+        self.best_eval = float("inf")
 
     def load_state(self, state: dict) -> None:
         """Restore optimizer / scheduler / step counters for resuming."""
@@ -123,4 +124,6 @@ class Trainer:
         avg = total_loss / max(1, n)
         ppl = math.exp(avg) if avg < 20 else float("inf")
         logger.info("eval loss %.4f (ppl %.2f)", avg, ppl)
+        # TODO: persist the best adapter here once we thread output_dir through.
+        self.best_eval = min(self.best_eval, avg)
         return avg
