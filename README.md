@@ -2,7 +2,7 @@
 
 > Inject LoRA, train, merge. A small, readable PEFT helper for transformer LMs.
 
-![version](https://img.shields.io/badge/version-0.2.0-blue)
+![version](https://img.shields.io/badge/version-0.3.0-blue)
 ![license](https://img.shields.io/badge/license-Apache--2.0-green)
 ![python](https://img.shields.io/badge/python-3.8%2B-blue)
 ![tests](https://img.shields.io/badge/tests-passing-brightgreen)
@@ -50,6 +50,20 @@ merge_adapter(model)   # base weights now contain the update
 - Tiny `Trainer`: gradient accumulation, clipping, warmup + cosine schedule
 - Save adapters only, or merge + export a standalone checkpoint
 - A small CLI: `loraflux finetune | merge | inspect`
+
+## What's new
+
+- **v0.1** (2024-03) — `LoRALinear`, suffix-based injection
+- **v0.2** (2024-07) — presets, merge/export, CLI, public API
+- **v0.3** (2024-09) — safetensors adapters, config validation
+- **v0.4** (2024-11) — _planned_: 8-bit base weights, adapter hub upload
+- **v0.5** (2024-12) — _planned_: QLoRA-style quantised finetuning
+
+## Roadmap
+
+- [ ] DoRA / weight-decomposed variant
+- [ ] Multiple named adapters on one model
+- [ ] Gradient checkpointing helper
 
 ## License
 
