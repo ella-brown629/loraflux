@@ -54,6 +54,8 @@ def inject_lora(
     for name, module in list(model.named_modules()):
         for child_name, child in list(module.named_children()):
             full = f"{name}.{child_name}" if name else child_name
+            if isinstance(child, LoRALinear):
+                continue  # idempotent: don't re-wrap
             if isinstance(child, nn.Linear) and _matches(full, targets):
                 setattr(
                     module,
