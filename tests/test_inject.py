@@ -32,3 +32,10 @@ def test_lora_state_dict_only_adapters(tiny_model):
     mark_only_lora_as_trainable(tiny_model)
     sd = lora_state_dict(tiny_model)
     assert all("lora_" in k for k in sd)
+
+
+def test_inject_is_idempotent(tiny_model):
+    inject_lora(tiny_model, ["q_proj"], r=4)
+    first = tiny_model.q_proj
+    inject_lora(tiny_model, ["q_proj"], r=4)  # should be a no-op
+    assert tiny_model.q_proj is first
