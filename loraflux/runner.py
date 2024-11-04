@@ -55,7 +55,14 @@ def run_finetune(cfg: TrainConfig) -> None:
     trainer = Trainer(model, cfg, loader)
     trainer.train()
 
-    save_adapter(model, cfg.output_dir, config=cfg.lora.__dict__)
+    meta = dict(cfg.lora.__dict__)
+    meta["target_modules"] = list(
+        meta["target_modules"]
+        if isinstance(meta["target_modules"], (list, tuple))
+        else [meta["target_modules"]]
+    )
+    meta["base_model"] = cfg.model_name
+    save_adapter(model, cfg.output_dir, config=meta)
     logger.info("adapter saved to %s", cfg.output_dir)
 
 
