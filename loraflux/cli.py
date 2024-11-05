@@ -62,14 +62,12 @@ def cmd_merge(args: argparse.Namespace) -> int:
 
 def cmd_inspect(args: argparse.Namespace) -> int:
     from .runner import build_model
-    from .utils import count_parameters, human_count
+    from .utils import trainable_report
 
     cfg = load_config(args.config)
     model = build_model(cfg)
-    trainable, total = count_parameters(model)
-    pct = 100.0 * trainable / max(1, total)
-    print(f"model:     {cfg.model_name}")
-    print(f"trainable: {human_count(trainable)} / {human_count(total)} ({pct:.3f}%)")
+    print(f"model: {cfg.model_name}")
+    print(trainable_report(model))
     return 0
 
 
