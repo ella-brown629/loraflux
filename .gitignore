@@ -26,3 +26,5 @@ venv/
 *.pt
 *.safetensors
 wandb/
+out/
+checkpoints/
