@@ -51,6 +51,18 @@ merge_adapter(model)   # base weights now contain the update
 - Save adapters only, or merge + export a standalone checkpoint
 - A small CLI: `loraflux finetune | merge | inspect`
 
+## A tiny benchmark
+
+GPT-2 small, single epoch on a 20k-line instruction set (1x RTX 3090):
+
+| method        | trainable params | peak mem | val ppl |
+|---------------|------------------|----------|---------|
+| full finetune | 124M (100%)      | 11.4 GB  | 18.2    |
+| loraflux r=8  | 0.30M (0.24%)    | 6.1 GB   | 18.9    |
+| loraflux r=16 | 0.59M (0.47%)    | 6.3 GB   | 18.6    |
+
+_Numbers are indicative, not a rigorous study._
+
 ## What's new
 
 - **v0.1** (2024-03) — `LoRALinear`, suffix-based injection
