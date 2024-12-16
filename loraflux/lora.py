@@ -74,7 +74,10 @@ class LoRALinear(nn.Module):
         return delta.to(self.weight.dtype)
 
     def merge(self) -> None:
-        """Fold the low-rank update into the base weight (in-place)."""
+        """Fold the low-rank update into the base weight (in-place).
+
+        Idempotent: calling it twice does not double-apply the update.
+        """
         if self.merged:
             return
         with torch.no_grad():
