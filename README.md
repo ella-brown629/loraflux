@@ -2,7 +2,7 @@
 
 > Inject LoRA, train, merge. A small, readable PEFT helper for transformer LMs.
 
-![version](https://img.shields.io/badge/version-0.3.0-blue)
+![version](https://img.shields.io/badge/version-0.5.0-blue)
 ![license](https://img.shields.io/badge/license-Apache--2.0-green)
 ![python](https://img.shields.io/badge/python-3.8%2B-blue)
 ![tests](https://img.shields.io/badge/tests-passing-brightgreen)

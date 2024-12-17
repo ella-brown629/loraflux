@@ -10,7 +10,7 @@ from .lora import LoRALinear
 from .checkpoint import load_adapter, merge_adapter, merge_and_save, save_adapter
 from .trainer import Trainer
 
-__version__ = "0.3.0"
+__version__ = "0.5.0"
 
 __all__ = [
     "LoRALinear",
